@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<modelVersion>4.0.0</modelVersion>
+
+<groupId>com.example</groupId>
+<artifactId>hercules-app-parent</artifactId>
+<version>1.0.0</version>
+<packaging>pom</packaging>
+
+<name>hercules - Parent</name>
+<description>Parent POM for Spring Boot + Angular full-stack app</description>
+
+<properties>
+	<java.version>21</java.version>
+	<maven.compiler.source>21</maven.compiler.source>
+	<maven.compiler.target>21</maven.compiler.target>
+	<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+	<spring-boot.version>3.3.0</spring-boot.version>
+	<spring-ai.version>1.0.0</spring-ai.version>
+</properties>
+
+<!-- Child modules -->
+<modules>
+	<module>backend</module>
+</modules>
+
+<!-- Dependency management for both modules -->
+<dependencyManagement>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-dependencies</artifactId>
+			<version>${spring-boot.version}</version>
+			<type>pom</type>
+			<scope>import</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-bom</artifactId>
+			<version>${spring-ai.version}</version>
+			<type>pom</type>
+			<scope>import</scope>
+		</dependency>
+	</dependencies>
+</dependencyManagement>
+
+<build>
+	<pluginManagement>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<version>${spring-boot.version}</version>
+			</plugin>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<skip>true</skip>
+				</configuration>
+			</plugin>
+		</plugins>
+	</pluginManagement>
+</build>
+
+<!--
+  PROFILE: Full build with frontend (CI/CD, production)
+  Usage: ./mvnw clean install -Pfull-build
+-->
+<profiles>
+	<profile>
+		<id>full-build</id>
+		<build>
+			<plugins>
+				<plugin>
+					<groupId>com.github.eirslett</groupId>
+					<artifactId>frontend-maven-plugin</artifactId>
+					<version>1.15.0</version>
+					<configuration>
+						<workingDirectory>frontend</workingDirectory>
+						<installDirectory>${project.build.directory}</installDirectory>
+					</configuration>
+					<executions>
+						<!-- Install Node & NPM -->
+						<execution>
+							<id>install-node-and-npm</id>
+							<goals>
+								<goal>install-node-and-npm</goal>
+							</goals>
+							<configuration>
+								<nodeVersion>v20.19.0</nodeVersion>
+								<npmVersion>10.8.0</npmVersion>
+							</configuration>
+						</execution>
+						<!-- npm install -->
+						<execution>
+							<id>npm-install</id>
+							<goals>
+								<goal>npm</goal>
+							</goals>
+							<configuration>
+								<arguments>install</arguments>
+							</configuration>
+						</execution>
+						<!-- Build Angular into backend static -->
+						<execution>
+							<id>npm-build</id>
+							<goals>
+								<goal>npm</goal>
+							</goals>
+							<phase>generate-resources</phase>
+							<configuration>
+								<arguments>run build -- --output-path=../backend/src/main/resources/static</arguments>
+							</configuration>
+						</execution>
+					</executions>
+				</plugin>
+			</plugins>
+		</build>
+	</profile>
+</profiles>
+</project>
